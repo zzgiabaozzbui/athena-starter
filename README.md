@@ -1,11 +1,12 @@
 # Athena Starter
 
-### Give Claude Code a memory that outlives the chat, and a process it can't skip.
+### A memory that outlives the chat, a process the agent can't skip, and a work history any coding agent can pick up.
 
-Close the session, hit a context compaction, come back next week: the agent still knows **which project goal it is on, which plan it is running, and which task is next**. And every request it works on goes through the same disciplined path: route → scope → plan → red test → independent review → commit.
+Close the session, hit a context compaction, switch from Claude Code to Codex, come back next week: the agent still knows **which project goal it is on, which plan it is running, which task is next, and why earlier decisions were made**. Every request goes through the same disciplined path: route → scope → plan → red test → independent review → commit.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757.svg)](#quick-start)
+[![APM package](https://img.shields.io/badge/APM-package-6f42c1.svg)](#install-with-apm-any-harness)
 [![Latest release](https://img.shields.io/github/v/release/zzgiabaozzbui/athena-starter?label=desktop%20app)](https://github.com/zzgiabaozzbui/athena-starter/releases/latest)
 [![check](https://github.com/zzgiabaozzbui/athena-starter/actions/workflows/check.yml/badge.svg)](https://github.com/zzgiabaozzbui/athena-starter/actions/workflows/check.yml)
 
@@ -21,31 +22,81 @@ English · [Vietnamese](README.vi.md)
 
 ## Why
 
-Coding agents are brilliant for twenty minutes and then forget everything. The plan lived in the chat, the chat got compacted, and now the agent is "starting fresh" on a job that was 60% done. Meanwhile it edited twelve files before anyone agreed on scope, "fixed" a bug without proving it, and reviewed its own work.
+Coding agents are brilliant for twenty minutes and then forget everything. The plan lived in the chat, the chat got compacted, and now the agent is "starting fresh" on a job that was 60% done. Switch to another agent and it knows even less. Meanwhile the first one edited twelve files before anyone agreed on scope, "fixed" a bug without proving it, and reviewed its own work.
 
-Athena Starter fixes both halves:
+Athena Starter fixes all three:
 
-| | **🧠 Long-term memory** | **⚙️ A process that holds** |
+| | **🧠 Long-term memory** | **⚙️ A process that holds** | **🔁 Any harness, same memory** |
+|---|---|---|---|
+| **What** | Project, plan and task state plus the work history, written to plain Markdown and JSON in your repo | 30 workflows, 18 skills, 6 agents and safety hooks | One package installed through APM; memory files any coding agent can read |
+| **Survives** | Context compaction, new sessions, a different machine, a teammate | Tired prompts, "just quickly fix this", the agent's own optimism | Switching from Claude Code to Codex, Antigravity, Copilot or Cursor mid-plan |
+| **You get** | "Where are we? What's left? What needs me? Why did we do it this way?" answered from files, not guesses | Scope before edits, red test before fixes, a fresh-eyed reviewer before "done" | Start a plan in one harness, continue it in another, review it in a third |
+| **You see it** | Agent Observatory: graph, Kanban board, timeline, roadmap | One flow question per request, recommended option first | The same `progress.md` table, whoever wrote the last row |
+
+## Why Athena Starter and not another plugin
+
+Most agent plugins solve one piece: a skill library, a memory store, a task list or a spec template. Athena Starter wires those pieces into one loop and keeps the loop's state in your repo.
+
+| If you use… | It focuses on | What Athena Starter adds |
 |---|---|---|
-| **What** | Project, plan and task state written to plain Markdown and JSON in your repo | 30 workflows, 18 skills, 6 agents and safety hooks |
-| **Survives** | Context compaction, new sessions, a different machine, a teammate | Tired prompts, "just quickly fix this", the agent's own optimism |
-| **You get** | "Where are we? What's left? What needs me?" answered from files, not guesses | Scope before edits, red test before fixes, a fresh-eyed reviewer before "done" |
-| **You see it** | Agent Observatory: graph, Kanban board, timeline, roadmap | One flow question per request, recommended option first |
+| [Superpowers](https://github.com/obra/superpowers) | Skills for brainstorming, planning, TDD and subagent work | Several of those skills are adapted here (see [`NOTICE`](NOTICE)). On top: a router that picks the skill for each request, risk levels, a status table per plan and a dashboard. |
+| Session-memory plugins (e.g. claude-mem) | Recording past conversations automatically and searching them later | Memory is **curated, not captured**: intent, plan, progress and decisions are written on purpose, reviewed by you and committed with the code. No database or background service; a teammate or another agent reads the same files. |
+| Task managers (e.g. Task Master) | Turning a PRD into a task list the agent works through | Each task carries its scope, risk level, red test and independent review, and the commit gate checks them. |
+| [Spec Kit](https://github.com/github/spec-kit) | Spec → plan → tasks for new features | The same idea scales down: a typo gets no plan, a permissions change gets the full process. Status and review live in the same folder as the spec. |
+| Large collections (e.g. [ECC](https://github.com/affaan-m/ecc)) | Hundreds of agents, skills and hooks to pick from | One opinionated set that works together out of the box. You do not choose the skill; the router does, and you can override it with `Flow: #N`. |
 
-## 🧠 Memory: the agent always knows where it is
+**Choose Athena Starter when you want:**
 
-No database, no embeddings, no cloud. Memory is files you can read, diff and commit, organized in three levels:
+1. **Memory you can read, diff and commit.** No embeddings and no cloud. The agent's memory is the same set of files your reviewer reads.
+2. **A process with risk levels.** Small jobs stay fast; risky jobs cannot skip the plan, the red test or the reviewer.
+3. **One kit for every harness.** APM installs the same rules and skills for each agent you use; you maintain one source.
+4. **Hand-offs between agents.** Plan in Claude Code, let Codex implement a task, come back to Claude Code to review: each one picks up from `progress.md`.
+5. **Visibility.** Agent Observatory shows what is running, what waits for you and what each task cost.
+6. **Nothing leaves your machine.** No telemetry; the dashboard listens on 127.0.0.1 only.
+
+**Look elsewhere when** you want every conversation recorded automatically with no writing step, or you need the dashboard on macOS or Linux today (Observatory is Windows-only for now).
+
+## 🧠 Memory: the work history is the agent's memory
+
+No database, no embeddings, no cloud. Every task that edits files gets its own folder, `docs/artifact/<YYYY-MM-DD-HHMM-name>/`. Together these folders are the history of the project: what was asked, what was decided, what was done and what is still open. The agent reads that history instead of guessing.
 
 | Ask in plain words | Level | Remembered in |
 |---|---|---|
 | "How far is the project? What is still missing?" | **Project** | `docs/du-an/lo-trinh.json`: goals, then items per goal with status, owner, deadline and acceptance criteria |
-| "Where are we in the plan?" | **Plan** | `docs/artifact/<date-name>/plan.md`: tasks and the dependencies between them |
+| "Why did we choose this?" | **Project** | `docs/adr/` (architecture decisions) and `GLOSSARY.md` (business terms) |
+| "What exactly was asked, and which files may change?" | **Task** | `intent.md`: the request, the confirmed scope, the risk level |
+| "Where are we in the plan?" | **Plan** | `plan.md`: tasks and the dependencies between them |
 | "What is left? What is blocked? What needs me?" | **Task** | `progress.md`: one row per task, `TODO` · `DOING` · `CHỜ-USER` (waiting for you) · `BLOCKED` · `DONE` · `SKIP` |
 | "What should happen next?" | **Task** | Ready tasks ranked by how many others wait behind them |
 
 - **Picks up where it left off.** After a compaction the session hook tells the agent to resume the running plan from `intent.md` and `progress.md` instead of starting over. A new session reads the same files.
 - **Written down before it starts.** Multi-step work gets `plan.md` and `progress.md`, approved by you, before task 1; the table is updated after every task.
 - **Scope is memory too.** `intent.md` lists the files the agent may touch. Anything outside needs your OK by name, even three sessions later.
+- **History is versioned.** The folders are committed with the code, so `git log docs/artifact/` is the timeline of the project and every diff has its intent next to it.
+
+## 🔁 One kit, many harnesses: continue a session anywhere
+
+The memory is plain files, so it does not belong to one agent. Any harness that can read the repo can continue the work:
+
+```
+Claude Code:  writes intent.md, plan.md, progress.md; you approve; T1–T3 DONE
+Codex:        "Continue the plan in docs/artifact/2026-11-20-0930-export-report/"
+              reads progress.md → T4 is ready → implements it → marks T4 DONE
+Claude Code:  new session → sees T4 DONE → sends the diff to the reviewer → T5
+```
+
+Each step leaves its result in `progress.md`, so the next agent, person or session starts from facts, not from a chat summary.
+
+The kit itself is an [APM](https://github.com/microsoft/apm) package, so one source serves every harness. What works where today:
+
+| Part | Claude Code | Other harnesses through APM (Codex, Antigravity, Copilot, Cursor…) |
+|---|---|---|
+| Memory files (`intent.md`, `plan.md`, `progress.md`, roadmap, ADRs) | ✅ | ✅ plain files; any agent reads and updates them |
+| Core rules, skills and agents | ✅ | ✅ rendered by APM for the targets in your `apm.yml` |
+| Hooks (session start, block `--no-verify`, protect lint config) | ✅ | 🚧 in progress; Claude Code only for now |
+| Agent Observatory | ✅ | ✅ reads the same `progress.md`; also reads other agents' transcripts when present |
+
+To add a harness, ask your agent: *"configure apm.yml to also target Codex, then run apm install"*. It adds the target and re-installs; the same rules and skills then appear in that harness's format.
 
 ## ⚙️ Process: every request takes the right path
 
@@ -120,31 +171,32 @@ Read-only and local: it listens on 127.0.0.1 only and sends nothing out. Windows
 
 ## Quick start
 
+### Claude Code plugin
+
 ```
 /plugin install athena-starter --marketplace zzgiabaozzbui/athena-starter
 ```
 
 Start a new session and ask for anything. The agent answers with a flow question, then works through the matching skill.
 
-<details>
-<summary>Older Claude Code, APM, and requirements</summary>
-
-Claude Code before 2.1.275, two steps (the marketplace is named `athena`):
+Claude Code before 2.1.275 needs two steps (the marketplace is named `athena`):
 
 ```
 /plugin marketplace add zzgiabaozzbui/athena-starter
 /plugin install athena-starter@athena
 ```
 
-With APM:
+### Install with APM (any harness)
 
 ```
 apm install zzgiabaozzbui/athena-starter
 ```
 
-The hooks run with `node`: Node 18 or later must be on your PATH. A native Claude Code install may not include Node; without it the hooks stay silent and do nothing.
+Then list the harnesses you use under `targets:` in your project's `apm.yml` (or ask your agent to do it) and run `apm install` again.
 
-</details>
+### Requirements
+
+The hooks run with `node`: Node 18 or later must be on your PATH. A native Claude Code install may not include Node; without it the hooks stay silent and do nothing.
 
 ## What's inside
 
